@@ -1,5 +1,5 @@
 // 模拟商品数据
-const products = [
+var products = [
   {
     id: 1,
     name: 'Apple iPhone 15 Pro',
