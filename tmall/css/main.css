@@ -565,34 +565,42 @@ li.sn-separator{
 /*主导航开始-----------*/
 #main-nav{
 	width: 100%;/*全屏背景铺满*/
-	height: 36px;
-	background: #dd2727;
+	height: 40px;
+	background: linear-gradient(135deg, #ff4d4f 0%, #ff7a45 100%);
 	position: relative;
 	z-index: 100;
+	box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 #main-nav ul{
 	width: 1015px;
 	margin: 0 auto;
-	padding-left: 215px;/*给出分类导航的宽度*/
-	background: #dd2727;
+	padding-left: 255px;/*给出分类导航的宽度*/
+	background: linear-gradient(135deg, #ff4d4f 0%, #ff7a45 100%);
 }
 #main-nav li{
 	float: left;
-	height: 36px;
-	padding: 0 15px;
+	height: 40px;
+	padding: 0 20px;
 	font-size: 16px;
-	font-weight: 500;
-	line-height: 36px;
+	font-weight: 600;
+	line-height: 40px;
 	position: relative;
+	transition: all 0.3s ease;
+}
+#main-nav li:hover{
+	background: rgba(255,255,255,0.1);
 }
 #main-nav a{
 	display: block;
 	color: #fff;
+	text-decoration: none;
+	position: relative;
 }
 #main-nav a img{
 	display: block;
 	width: 90px;
-	height: 36px;
+	height: 40px;
+	object-fit: contain;
 }
 #main-nav .hover-pic{
 	position: absolute;
@@ -604,7 +612,7 @@ li.sn-separator{
 	background: url(../img/hover-pic.png);
 	z-index: -1;
 	/*hover-pic的过渡*/
-	transition: top .5s ease;
+	transition: top .3s ease;
 }
 #main-nav a:hover .hover-pic{
 	top: -15px;
@@ -618,89 +626,124 @@ li.sn-separator{
 	position: relative;
 }
 .cg-content{
-	width: 200px;
+	width: 240px;
 	position: absolute;
 	top: -36px;
 	left: 0;
 	z-index: 100;
+	box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+	border-radius: 0 0 8px 0;
 }
 /*分类导航标题*/
 .cg-title{
 	height: 36px;
 	line-height: 36px;
 	color: #fff;
-	background: #c60a0a;
+	background: linear-gradient(135deg, #ff4d4f 0%, #ff7a45 100%);
+	border-radius: 0 0 0 0;
+	padding: 0 20px;
 }
 .cg-title i{
-	margin-left: 14px;
+	margin-left: 0;
 	position: relative;
 	top: 1px;
+	font-size: 18px;
 }
 .cg-title h2{
 	display: inline;
 	font-size: 16px;
-	margin-left: 8px;
+	margin-left: 12px;
+	font-weight: 600;
 }
 
 /*分类导航切换列表*/
 .cg-tab{
 	height: 500px;
-	background: rgb(238, 238, 238);
+	background: #fff;
+	border: 1px solid #f0f0f0;
+	border-top: none;
 }
 .cg-tab .nav-item{
 	position: relative;
-	height: 31px;
-	line-height: 31px;
+	height: 41px;
+	line-height: 41px;
 	font-size: 14px;
-	color: #000;
+	color: #333;
+	padding: 0 20px;
+	transition: all 0.3s ease;
+}
+.cg-tab .nav-item:hover{
+	background: #f5f5f5;
+	padding-left: 25px;
+}
+.cg-tab .nav-item:hover::before{
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 3px;
+	height: 20px;
+	background: #ff4d4f;
 }
 .cg-tab .nav-item-icon{
 	display: inline-block;
-	margin-left: 14px;
-	margin-right: 8px;
-	font-size: 16px;
-	color: #000;
-	opacity: 0.5;
-	filter: alpha(opacity=50)
+	margin-right: 12px;
+	font-size: 18px;
+	color: #ff4d4f;
+	opacity: 1;
+	filter: none;
 }
 .cg-tab .nav-item a{
-	color: #000;
+	color: #333;
+	margin-right: 8px;
+	transition: color 0.3s ease;
+}
+.cg-tab .nav-item a:hover{
+	color: #ff4d4f;
+	text-decoration: none;
 }
 
 /*二级分类详情部分*/
 .cg-detail{
 	position: absolute;
 	top: 0;
-	left: 200px;
-	width: 852px;
+	left: 240px;
+	width: 900px;
 	height: 500px;
 	z-index: 200;
 	display: none;
+	box-shadow: 2px 0 8px rgba(0,0,0,0.1);
+	border-radius: 0 8px 8px 0;
 }
 .detail{
 	height: 500px;
 	background: #fff;
 	display: none;
+	border-radius: 0 8px 8px 0;
+	overflow: hidden;
 }
 /*detail-word*/
 .detail-word{
 	float: left;
-	width: 583px;
-	padding: 9px 30px;
+	width: 620px;
+	padding: 20px 30px;
+	border-right: 1px solid #f0f0f0;
 }
 .detail-word h3{
 	float: left;
-	width: 60px;
-	height: 30px;
-	padding-top: 10px;
+	width: 80px;
+	height: 40px;
+	padding-top: 5px;
 	margin-right: 30px;
 	font-size: 14px;
 	color: #333;
+	font-weight: 600;
 	position: relative;
 }
 .detail-word h3 span{
 	display: block;
-	width: 60px;
+	width: 80px;
 	/*文字两端对齐*/
 	-moz-text-align-last: justify;
 	text-align:justify;
@@ -717,47 +760,61 @@ li.sn-separator{
 }
 .line-con{
 	float: left;
-	width: 493px;
+	width: 500px;
 	padding: 10px 0;
-	border-bottom: 1px dashed rgba(0, 0, 0, 0.1);
+	border-bottom: 1px dashed #f0f0f0;
 }
 .hot-word-line:last-child .line-con{
 	border-bottom: none;
 }
 .line-con a{
 	float: left;
-	margin-left: 12px;
+	margin-left: 15px;
 	font-size: 14px;
 	color: #666;
+	padding: 2px 8px;
+	border-radius: 12px;
+	transition: all 0.3s ease;
+}
+.line-con a:hover{
+	background: #fff2f0;
+	color: #ff4d4f;
 }
 .title-icon{
 	position: absolute;
-	top: 13px;
+	top: 15px;
 	right: -15px;
-	font-size: 10px;
+	font-size: 12px;
+	color: #ff4d4f;
 }
 
 /*detail-logo*/
 .detail-logo{
 	float: left;
-	width: 189px;
+	width: 200px;
+	padding: 20px;
+	background: #fafafa;
 }
 .detail-logo a{
 	display: block;
 	float: left;
-	height: 37px;
-	padding: 5px 8px;
-	margin-right: 1px ;
-	margin-bottom: 1px;
+	height: 40px;
+	padding: 8px 10px;
+	margin: 0 10px 10px 0;
 	background: #fff;
-}
-.detail-logo img{
-	width: 73px;
-	height: 37px;
+	border-radius: 4px;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+	transition: all 0.3s ease;
 }
 .detail-logo a:hover{
-	opacity: 0.8;
-	filter: alpha(opacity=80);
+	opacity: 1;
+	transform: translateY(-2px);
+	box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+}
+.detail-logo img{
+	width: 80px;
+	height: 40px;
+	object-fit: contain;
 }
 
 /*hover高亮*/
@@ -765,7 +822,7 @@ li.sn-separator{
 .detail0 a:hover,
 .detail3 .highlight,
 .detail3 a:hover{
-	color: #e54077;
+	color: #ff4d4f;
 }
 
 .detail1 .highlight,
@@ -776,19 +833,19 @@ li.sn-separator{
 .detail9 a:hover,
 .detail11 .highlight,
 .detail11 a:hover{
-	color:#427def;
+	color: #1890ff;
 }
 
 .detail2 .highlight,
 .detail2 a:hover,
 .detail4 .highlight,
 .detail4 a:hover{
-	color: #6347ed;
+	color: #722ed1;
 }
 
 .detail6 .highlight,
 .detail6 a:hover{
-	color: #fa5c5c;
+	color: #fa541c;
 }
 
 .detail7 .highlight,
@@ -797,21 +854,21 @@ li.sn-separator{
 .detail8 a:hover,
 .detail12 .highlight,
 .detail12 a:hover{
-	color: #f7a831;
+	color: #faad14;
 }
 
 .detail10 .highlight,
 .detail10 a:hover,
 .detail14 .highlight,
 .detail14 a:hover{
-	color: #dd2727;
+	color: #f5222d;
 }
 
 .detail13 .highlight,
 .detail13 a:hover,
 .detail15 .highlight,
 .detail15 a:hover{
-	color: #3bc7b0;
+	color: #13c2c2;
 }
 /*分类导航结束---------------*/
 

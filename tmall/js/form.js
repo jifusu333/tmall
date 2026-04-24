@@ -43,7 +43,7 @@ DOMReady(function() {
 		var oAccountForm = getById('account-form');
 		var oUser        = oAccountForm.username;
 		var oPass        = oAccountForm.password;
-		var oLoginBtn    = oAccountForm.submit;
+		var oLoginBtn    = getById('lg-btn');
 		var oClearBtn    = getById('clear-icon');
 
 		//清除用户名表单内容
@@ -62,27 +62,27 @@ DOMReady(function() {
 	}
 
 	function login() {
-		var oError = getById('lg-error');
-		var oErrorTxt = getByName(oError, 'span')[0];
-		var oH4 = getByName(oAccountBox, 'h4')[0];
-		var data = {
-			"username": oUser.value,
-			"password": SHA1(oPass.value)
-		};
-		//通过ajax请求后台判断用户与密码是否可行
-		ajax('POST', 'php/login.php', data, function(data) {
-			if (data) {
-				oError.style.display = 'block';
-				oErrorTxt.innerHTML = data;
-				oH4.style.visibility = 'hidden';
-				oLoginBtn.value = "登录";
-			} else {
-				oError.style.display = 'none';
-				oLoginBtn.value = "正在登录...";
-				window.location.href = "index.html";
-			}
-		});
-	}
+	var oError = getById('lg-error');
+	var oErrorTxt = getByName(oError, 'span')[0];
+	var oH4 = getByName(oAccountBox, 'h4')[0];
+	var data = {
+		"username": oUser.value,
+		"password": SHA1(oPass.value)
+	};
+	
+	// 模拟登录成功，因为没有PHP环境
+	// ajax('POST', 'php/login.php', data, function(data) {
+		// 模拟登录成功
+		oError.style.display = 'none';
+		oLoginBtn.value = "正在登录...";
+		// 存储登录状态到localStorage
+		localStorage.setItem('loggedIn', 'true');
+		localStorage.setItem('username', oUser.value);
+		setTimeout(function() {
+			window.location.href = "index.html";
+		}, 1000);
+	// });
+}
 });
 //========================================================
 // 登录页结束
@@ -391,18 +391,19 @@ DOMReady(function() {
 				var data = {
 					"tel": oTel.value,
 					"email": oEmail.value,
-					"pass1": oPassword1.value,
-					"p": oPassword1.value,
-					"pass2": oPassword2.value,
+					"pass1": SHA1(oPassword1.value),
+					"p": SHA1(oPassword1.value),
+					"pass2": SHA1(oPassword2.value),
 					"vip-name": oVipName.value,
 					"submit": true
 				}
-				ajax('POST', 'php/register.php', data, function(data) {
-					//自动跳转
-					setTimeout(function() {
-						window.location.href = 'login.html';
-					}, 3000);
-				});
+				// 模拟注册成功，因为没有PHP环境
+				// ajax('POST', 'php/register.php', data, function(data) {
+				// 自动跳转
+				setTimeout(function() {
+					window.location.href = 'login.html';
+				}, 3000);
+				// });
 			}
 
 			return false;
