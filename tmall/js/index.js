@@ -405,15 +405,13 @@ DOMReady(function() {
 	// 更新购物车数量显示
 	updateCartCount();
 	
-	// 为购物车链接添加点击事件
-	var cartLinks = document.querySelectorAll('a[href="#"]');
+	// 为顶部购物车链接添加点击事件
+	var cartLinks = document.querySelectorAll('.sn-cart a');
 	cartLinks.forEach(function(link) {
-		if (link.textContent.includes('购物车')) {
-			link.addEventListener('click', function(e) {
-				e.preventDefault();
-				showCart();
-			});
-		}
+		link.addEventListener('click', function(e) {
+			e.preventDefault();
+			showCart();
+		});
 	});
 	
 	// 为右侧购物车图标添加点击事件
