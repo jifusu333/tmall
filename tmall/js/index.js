@@ -77,14 +77,48 @@ Search.prototype = {
 	},
 	//显示智能提示列表
 	showTip: function(form, obj) {
-		var oScriptCb = getById('cb');
 		form.setAttribute('data-active', 'true');
 		if (this.oSearchBox.value != '') {
-			var oScript = document.createElement('script');
-			oScript.src = 'https://suggest.taobao.com/sug?code=utf-8&q=' + this.oSearchBox.value + '&callback=searchCb';
-			oScriptCb.parentNode.insertBefore(oScript, oScriptCb);
+			// 使用本地商品数据进行搜索
+			var searchTerm = this.oSearchBox.value.toLowerCase();
+			var filteredProducts = products.filter(function(product) {
+				return product.name.toLowerCase().includes(searchTerm) || 
+				       product.category.toLowerCase().includes(searchTerm);
+			});
+			
+			// 显示搜索提示
+			this.showSearchResults(this.oSearchBox, this.oSearchTip, filteredProducts, searchTerm);
 		} else {
 			this.oSearchTip.style.display = 'none';
+		}
+	},
+	// 显示搜索结果
+	showSearchResults: function(searchBox, searchTip, results, searchTerm) {
+		var html = '';
+		var keyLen = searchTerm.length;
+		
+		if (results.length > 0) {
+			searchTip.style.display = 'block';
+			
+			// 显示前5个匹配的商品
+			var displayResults = results.slice(0, 5);
+			displayResults.forEach(function(product) {
+				// 高亮匹配的部分
+				var name = product.name;
+				var highlightedName = name.replace(new RegExp(searchTerm, 'gi'), function(match) {
+					return '<strong class="keyword">' + match + '</strong>';
+				});
+				
+				html += '<li><a href="#" onclick="showSearchResult(\'' + product.id + '\'); return false;">' + 
+						highlightedName + ' <span class="count">价格: ¥' + product.price + '</span></a></li>';
+			});
+			
+			searchTip.innerHTML = html;
+		} else {
+			// 没有找到匹配的商品
+			searchTip.style.display = 'block';
+			html = '<li class="no-result">抱歉，商城暂无相关商品</li>';
+			searchTip.innerHTML = html;
 		}
 	},
 	//输入框键盘抬起事件
@@ -98,7 +132,14 @@ Search.prototype = {
 	toBtnClick: function() {
 		var This = this;
 		addHandler(This.oSearchBtn, 'click', function() {
-			This.oForm.action = 'https://list.tmall.com/search_product.htm?q=' + This.oSearchBox.value;
+			// 阻止默认提交
+			This.oForm.preventDefault = true;
+			// 执行搜索
+			var searchTerm = This.oSearchBox.value;
+			if (searchTerm) {
+				performSearch(searchTerm);
+			}
+			return false;
 		});
 	},
 	//document点击事件
@@ -119,48 +160,274 @@ Search.prototype = {
 	}
 }
 
-//搜索智能提示框跨域获取数据后执行的回调函数
-function searchCb(data) {
-	var oHeader     = getById('header');
-	var oTop        = getById('top-search');
-	var searchForms = getByName(document, 'form');
-	var searchBoxs  = $(document, 'input[name="search-box"]');
-	var searchTips  = getByClass(document, 'search-tip');
+// 执行搜索
+function performSearch(searchTerm) {
+	var searchTerm = searchTerm.toLowerCase();
+	var filteredProducts = products.filter(function(product) {
+		return product.name.toLowerCase().includes(searchTerm) || 
+		       product.category.toLowerCase().includes(searchTerm);
+	});
+	
+	// 显示搜索结果
+	showSearchPage(filteredProducts, searchTerm);
+}
 
-	for (var i = 0; i < searchBoxs.length; i++) {
-		if (searchForms[i].getAttribute('data-active') === 'true') {
-			search(searchBoxs[i], searchTips[i]);
-			searchForms[i].setAttribute('data-active', 'false');
-		}
+// 显示搜索结果页面
+function showSearchPage(results, searchTerm) {
+	// 创建搜索结果页面
+	var searchPage = document.createElement('div');
+	searchPage.id = 'search-results';
+	searchPage.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; z-index: 10000; overflow-y: auto;';
+	
+	// 搜索结果内容
+	var html = '<div style="max-width: 1230px; margin: 0 auto; padding: 20px;">';
+	html += '<h2 style="font-size: 24px; margin-bottom: 20px;">搜索结果: ' + searchTerm + '</h2>';
+	
+	if (results.length > 0) {
+		html += '<div style="display: flex; flex-wrap: wrap; gap: 20px;">';
+		results.forEach(function(product) {
+			html += '<div style="width: 230px; border: 1px solid #f0f0f0; border-radius: 8px; padding: 15px; transition: all 0.3s ease;">';
+			html += '<img src="' + product.image + '" style="width: 100%; height: 200px; object-fit: cover; border-radius: 4px; margin-bottom: 10px;">';
+			html += '<h3 style="font-size: 14px; margin-bottom: 10px; height: 40px; overflow: hidden;">' + product.name + '</h3>';
+			html += '<p style="font-size: 16px; font-weight: bold; color: #ff4d4f;">¥' + product.price + '</p>';
+			html += '<p style="font-size: 12px; color: #999; margin-top: 5px;">分类: ' + product.category + '</p>';
+			html += '<button onclick="addToCart(' + product.id + ');" style="margin-top: 10px; padding: 8px 16px; background: #ff4d4f; color: #fff; border: none; border-radius: 4px; cursor: pointer;">加入购物车</button>';
+			html += '</div>';
+		});
+		html += '</div>';
+	} else {
+		html += '<div style="text-align: center; padding: 100px 0;">';
+		html += '<p style="font-size: 18px; color: #999; margin-bottom: 20px;">抱歉，商城暂无相关商品</p>';
+		html += '<button onclick="closeSearchResults();" style="padding: 10px 20px; background: #ff4d4f; color: #fff; border: none; border-radius: 4px; cursor: pointer;">返回首页</button>';
+		html += '</div>';
 	}
+	
+	html += '<button onclick="closeSearchResults();" style="position: fixed; top: 20px; right: 20px; padding: 10px; background: #f0f0f0; border: none; border-radius: 4px; cursor: pointer;">关闭</button>';
+	html += '</div>';
+	
+	searchPage.innerHTML = html;
+	document.body.appendChild(searchPage);
+}
 
-	function search(searchBox, searchTip) {
-		var html = '';
-		var keyLen = searchBox.value.length;
-		var dataLen = data.result.length;
-
-		if (dataLen) {
-			searchTip.style.display = 'block';
-
-			for (var i = 0; i < dataLen; i++) {
-				//从返回的数据中提取关键字
-				var key = data.result[i][0].substring(0, keyLen);
-				//从返回的数据中提取关键字后的其他智能提示信息
-				var keyTip = data.result[i][0].substring(keyLen);
-				//创建列表并指定链接地址以搜索宝贝
-				html += '<li><a target="_blank" href="https://list.tmall.com/search_product.htm?q=' + data.result[i][0] + '&type=p&vmarket="><strong class="keyword">' + key + '</strong><span class="key-tip">' + keyTip + '</span>' + '<span class="count">约' + data.result[i][1] + '个结果</span></a></li>';
-			}
-			//最后一项列表是搜索店铺
-			html += '<li><a target="_blank" href="https://list.tmall.com/search_product.htm?q=' + searchBox.value + '&type=p&style=w"><i class="iconfont shop-icon">&#xe627;</i>找<strong class="keyword">' + searchBox.value + '</strong>相关<span class="key-tip">店铺</span>';
-
-			searchTip.innerHTML = html;
-
-			searchTip.flag = false;
-		} else {
-			searchTip.style.display = 'none';
-		}
+// 关闭搜索结果页面
+function closeSearchResults() {
+	var searchPage = document.getElementById('search-results');
+	if (searchPage) {
+		document.body.removeChild(searchPage);
 	}
 }
+
+// 显示单个商品详情
+function showSearchResult(productId) {
+	var product = products.find(function(p) { return p.id == productId; });
+	if (product) {
+		performSearch(product.name);
+	}
+}
+
+// 购物车功能开始
+//====================================
+
+// 从localStorage获取购物车数据
+function getCart() {
+	var cart = localStorage.getItem('cart');
+	return cart ? JSON.parse(cart) : [];
+}
+
+// 保存购物车数据到localStorage
+function saveCart(cart) {
+	localStorage.setItem('cart', JSON.stringify(cart));
+	// 更新购物车数量显示
+	updateCartCount();
+}
+
+// 添加商品到购物车
+function addToCart(productId) {
+	var product = products.find(function(p) { return p.id == productId; });
+	if (product) {
+		var cart = getCart();
+		var existingItem = cart.find(function(item) { return item.id == productId; });
+		
+		if (existingItem) {
+			// 如果商品已在购物车中，增加数量
+			existingItem.quantity += 1;
+		} else {
+			// 如果商品不在购物车中，添加新商品
+			cart.push({
+				id: product.id,
+				name: product.name,
+				price: product.price,
+				category: product.category,
+				image: product.image,
+				quantity: 1
+			});
+		}
+		
+		saveCart(cart);
+		alert('商品已成功添加到购物车！');
+	}
+}
+
+// 更新购物车数量显示
+function updateCartCount() {
+	var cart = getCart();
+	var totalCount = cart.reduce(function(total, item) { return total + item.quantity; }, 0);
+	
+	// 更新所有购物车数量显示
+	var cartCounts = document.querySelectorAll('.cart-count');
+	cartCounts.forEach(function(element) {
+		element.textContent = totalCount;
+	});
+}
+
+// 显示购物车
+function showCart() {
+	var cart = getCart();
+	
+	// 创建购物车页面
+	var cartPage = document.createElement('div');
+	cartPage.id = 'cart-page';
+	cartPage.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; z-index: 10000; overflow-y: auto;';
+	
+	// 购物车内容
+	var html = '<div style="max-width: 1230px; margin: 0 auto; padding: 20px;">';
+	html += '<h2 style="font-size: 24px; margin-bottom: 20px;">我的购物车</h2>';
+	
+	if (cart.length > 0) {
+		html += '<table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">';
+		html += '<thead><tr style="border-bottom: 2px solid #f0f0f0; padding: 10px 0;">';
+		html += '<th style="text-align: left; padding: 10px;">商品</th>';
+		html += '<th style="text-align: center; padding: 10px;">价格</th>';
+		html += '<th style="text-align: center; padding: 10px;">数量</th>';
+		html += '<th style="text-align: center; padding: 10px;">小计</th>';
+		html += '<th style="text-align: center; padding: 10px;">操作</th>';
+		html += '</tr></thead>';
+		html += '<tbody>';
+		
+		var totalPrice = 0;
+		
+		cart.forEach(function(item) {
+			var subtotal = parseFloat(item.price) * item.quantity;
+			totalPrice += subtotal;
+			
+			html += '<tr style="border-bottom: 1px solid #f0f0f0;">';
+			html += '<td style="padding: 15px;">';
+			html += '<div style="display: flex; align-items: center;">';
+			html += '<img src="' + item.image + '" style="width: 80px; height: 80px; object-fit: cover; margin-right: 15px;">';
+			html += '<div>';
+			html += '<h3 style="font-size: 14px; margin-bottom: 5px;">' + item.name + '</h3>';
+			html += '<p style="font-size: 12px; color: #999;">' + item.category + '</p>';
+			html += '</div>';
+			html += '</div>';
+			html += '</td>';
+			html += '<td style="text-align: center; padding: 10px;">¥' + item.price + '</td>';
+			html += '<td style="text-align: center; padding: 10px;">';
+			html += '<div style="display: flex; align-items: center; justify-content: center;">';
+			html += '<button onclick="updateCartItemQuantity(' + item.id + ', -1);" style="padding: 5px 10px; background: #f0f0f0; border: none; border-radius: 4px; cursor: pointer;">-</button>';
+			html += '<span style="margin: 0 10px;">' + item.quantity + '</span>';
+			html += '<button onclick="updateCartItemQuantity(' + item.id + ', 1);" style="padding: 5px 10px; background: #f0f0f0; border: none; border-radius: 4px; cursor: pointer;">+</button>';
+			html += '</div>';
+			html += '</td>';
+			html += '<td style="text-align: center; padding: 10px; font-weight: bold; color: #ff4d4f;">¥' + subtotal.toFixed(2) + '</td>';
+			html += '<td style="text-align: center; padding: 10px;">';
+			html += '<button onclick="removeFromCart(' + item.id + ');" style="padding: 5px 10px; background: #ff4d4f; color: #fff; border: none; border-radius: 4px; cursor: pointer;">删除</button>';
+			html += '</td>';
+			html += '</tr>';
+		});
+		
+		html += '</tbody>';
+		html += '</table>';
+		
+		html += '<div style="text-align: right; margin-top: 20px;">';
+		html += '<p style="font-size: 16px; margin-bottom: 10px;">合计: <span style="font-size: 20px; font-weight: bold; color: #ff4d4f;">¥' + totalPrice.toFixed(2) + '</span></p>';
+		html += '<button onclick="checkout();" style="padding: 10px 20px; background: #ff4d4f; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 16px;">结算</button>';
+		html += '</div>';
+	} else {
+		html += '<div style="text-align: center; padding: 100px 0;">';
+		html += '<p style="font-size: 18px; color: #999; margin-bottom: 20px;">购物车为空</p>';
+		html += '<button onclick="closeCart();" style="padding: 10px 20px; background: #ff4d4f; color: #fff; border: none; border-radius: 4px; cursor: pointer;">去购物</button>';
+		html += '</div>';
+	}
+	
+	html += '<button onclick="closeCart();" style="position: fixed; top: 20px; right: 20px; padding: 10px; background: #f0f0f0; border: none; border-radius: 4px; cursor: pointer;">关闭</button>';
+	html += '</div>';
+	
+	cartPage.innerHTML = html;
+	document.body.appendChild(cartPage);
+}
+
+// 关闭购物车页面
+function closeCart() {
+	var cartPage = document.getElementById('cart-page');
+	if (cartPage) {
+		document.body.removeChild(cartPage);
+	}
+}
+
+// 更新购物车商品数量
+function updateCartItemQuantity(productId, change) {
+	var cart = getCart();
+	var itemIndex = cart.findIndex(function(item) { return item.id == productId; });
+	
+	if (itemIndex !== -1) {
+		cart[itemIndex].quantity += change;
+		
+		// 如果数量为0，从购物车中删除商品
+		if (cart[itemIndex].quantity <= 0) {
+			cart.splice(itemIndex, 1);
+		}
+		
+		saveCart(cart);
+		// 重新显示购物车
+		closeCart();
+		showCart();
+	}
+}
+
+// 从购物车中删除商品
+function removeFromCart(productId) {
+	var cart = getCart();
+	var newCart = cart.filter(function(item) { return item.id != productId; });
+	saveCart(newCart);
+	// 重新显示购物车
+	closeCart();
+	showCart();
+}
+
+// 结算功能
+function checkout() {
+	alert('结算功能暂未实现，敬请期待！');
+	closeCart();
+}
+
+// 为购物车链接添加点击事件
+DOMReady(function() {
+	// 更新购物车数量显示
+	updateCartCount();
+	
+	// 为购物车链接添加点击事件
+	var cartLinks = document.querySelectorAll('a[href="#"]');
+	cartLinks.forEach(function(link) {
+		if (link.textContent.includes('购物车')) {
+			link.addEventListener('click', function(e) {
+				e.preventDefault();
+				showCart();
+			});
+		}
+	});
+	
+	// 为右侧购物车图标添加点击事件
+	var shoppingCartIcon = document.querySelector('.shopping-cart');
+	if (shoppingCartIcon) {
+		shoppingCartIcon.addEventListener('click', function(e) {
+			e.preventDefault();
+			showCart();
+		});
+	}
+});
+
+// 购物车功能结束
+//====================================
 // 搜索框对象结束
 //====================================
 
@@ -526,37 +793,48 @@ DOMReady(function() {
 // 登录后信息显示开始
 //====================================
 DOMReady(function() {
-	//通过ajax获取数据库中的信息
-	ajax('GET', 'php/index.php', {}, function(data) {
-		var defaults = getByClass(document, 'default');
-		var loggeds = getByClass(document, 'logged');
-		//返回1时表示未登录，返回数据表示已登录
-		if (data != 1) {
-			var usernames  = getByClass(document, 'vip-name');
-			var scores     = getByClass(document, 'score');
-			var message    = getById('message');
-			var cartCounts = getByClass(document, 'cart-count');
-			var coupon     = getById('coupon');
-			
-			var data       = JSON.parse(data);
+	// 从localStorage获取登录状态
+	var loggedIn = localStorage.getItem('loggedIn');
+	var username = localStorage.getItem('username');
+	
+	var defaults = getByClass(document, 'default');
+	var loggeds = getByClass(document, 'logged');
+	
+	// 检查是否已登录
+	if (loggedIn === 'true' && username) {
+		var usernames  = getByClass(document, 'vip-name');
+		var scores     = getByClass(document, 'score');
+		var message    = getById('message');
+		var cartCounts = getByClass(document, 'cart-count');
+		var coupon     = getById('coupon');
 
-			for (var i = 0; i < defaults.length; i++) {
-				defaults[i].style.display = 'none';
-				loggeds[i].style.display = 'block';
-			}
-
-			usernames[0].innerHTML  = usernames[1].innerHTML = data.name;
-			scores[0].innerHTML     = scores[1].innerHTML = data.score;
-			cartCounts[0].innerHTML = cartCounts[1].innerHTML = data.cart;
-			message.innerHTML       = data.message;
-			coupon.innerHTML        = data.coupon;
-		} else {
-			for (var i = 0; i < defaults.length; i++) {
-				defaults[i].style.display = 'block';
-				loggeds[i].style.display = 'none';
-			}
-
+		for (var i = 0; i < defaults.length; i++) {
+			defaults[i].style.display = 'none';
+			loggeds[i].style.display = 'block';
 		}
+
+		// 模拟用户数据
+		usernames[0].innerHTML  = usernames[1].innerHTML = username;
+		scores[0].innerHTML     = scores[1].innerHTML = '128';
+		cartCounts[0].innerHTML = cartCounts[1].innerHTML = '3';
+		message.innerHTML       = '2';
+		coupon.innerHTML        = '5';
+	} else {
+		for (var i = 0; i < defaults.length; i++) {
+			defaults[i].style.display = 'block';
+			loggeds[i].style.display = 'none';
+		}
+	}
+	
+	// 退出登录功能
+	var logoutLinks = document.querySelectorAll('a[href="php/logout.php"]');
+	logoutLinks.forEach(function(link) {
+		link.addEventListener('click', function(e) {
+			e.preventDefault();
+			localStorage.removeItem('loggedIn');
+			localStorage.removeItem('username');
+			window.location.href = 'index.html';
+		});
 	});
 });
 // 登录后信息显示结束
